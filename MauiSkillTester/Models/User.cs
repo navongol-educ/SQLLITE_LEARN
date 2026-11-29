@@ -23,5 +23,16 @@ namespace Models
         [NotNull]
         public string Role { get; set; } = "Customer";
 
+        //[NotNull]
+        //public string FirstName { get; set; } = string.Empty;
+
+        //[NotNull]
+        //public string LastName { get; set; } = string.Empty;
+
+        //[Ignore]
+        //public string FullName => $"{FirstName} {LastName}";
+
+
+
     }
 }
