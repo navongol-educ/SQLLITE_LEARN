@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:ViewModels"
              x:DataType="vm:AboutViewModel"
              Title="{Binding Title}"
-             FlowDirection="RightToLeft"
+             FlowDirection="RightToLeft">
     <VerticalStackLayout>
         <Label 
             Text="About Page"

@@ -4,7 +4,6 @@ namespace Views
     public partial class WelcomePage : ContentPage
     {
         public WelcomePage() : this(new WelcomeViewModel())
-   
         {
 
         }
@@ -19,10 +18,10 @@ namespace Views
         /// <summary>
         /// אירוע מעבר למסך ההתחברות (Login)
         /// </summary>
-        private async void OnLoginClicked(object sender, EventArgs e)
-        {
-            await Shell.Current.GoToAsync("LoginPage");
-        }
+        //private async void OnLoginClicked(object sender, EventArgs e)
+        //{
+        //    await Shell.Current.GoToAsync("LoginPage");
+        //}
 
         /// <summary>
         /// אירוע מעבר למסך הרישום (Register)

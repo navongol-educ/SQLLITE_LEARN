@@ -7,6 +7,7 @@ namespace ViewModels
 {
     public class WelcomeViewModel : BaseViewModel
     {
+
         public ICommand NavigateToLoginCommand { get; }
     
         public ICommand NavigateToRegisterCommand { get; }

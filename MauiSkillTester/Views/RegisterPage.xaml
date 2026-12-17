@@ -62,7 +62,7 @@
                        HorizontalOptions="Center"
                        IsVisible="{Binding IsPasswordMatch}" />
 
-                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" HeightRequest="30" />
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Primary}" HeightRequest="30" />
 
                 <!-- כפתור רישום המחובר ל-ViewModel -->
                 <Button Text="הרשם וצור חשבון" 

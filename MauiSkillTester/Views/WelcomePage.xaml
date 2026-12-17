@@ -42,9 +42,8 @@
 
                 <!-- כפתור כניסה למערכת המפעיל את אירוע הלחיצה בקוד ביהיינד -->
                 <!--Clicked="OnLoginClicked"-->
-                <Button Text="כניסה למערכת"
-                       
-                    Clicked="OnLoginClicked"
+                <Button Text="כניסה למערכת"                       
+                        Command="{Binding NavigateToLoginCommand}"
                         FontAttributes="Bold"
                         CornerRadius="8"
                         HeightRequest="48"
