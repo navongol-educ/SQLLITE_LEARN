@@ -61,6 +61,11 @@
                        FontAttributes="Bold"
                        HorizontalOptions="Center"
                        IsVisible="{Binding IsPasswordMatch}" />
+                <!-- הנחיית וולידציה בזמן אמת (מציגה מה חסר כדי להפעיל את הכפתור) -->
+                <Label Text="{Binding ValidationMessage}" 
+                        TextColor="DarkOrange" 
+                        FontSize="12" 
+                        HorizontalTextAlignment="Center" />
 
                 <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Primary}" HeightRequest="30" />
 

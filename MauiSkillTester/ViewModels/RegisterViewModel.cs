@@ -1,108 +1,125 @@
-﻿using Models;
+﻿using System.Windows.Input;
+using Models;
 using Services;
-using System.Windows.Input;
 
+namespace ViewModels;
 
-namespace ViewModels
+public class RegisterViewModel : BaseViewModel
 {
-    public class RegisterViewModel : BaseViewModel
+    private readonly IDatabaseService _databaseService;
+
+    private string _username = string.Empty;
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private string _confirmPassword = string.Empty;
+
+    public RegisterViewModel(IDatabaseService databaseService)
     {
-        private readonly IDatabaseService _databaseService;
+        _databaseService = databaseService;
+        Title = "הרשמה";
 
-        private string _username = string.Empty;
-        private string _email = string.Empty;
-        private string _password = string.Empty;
-        private string _confirmPassword = string.Empty;
+        // חיבור הפקודה גם לפעולת הביצוע וגם לתנאי הזמינות (CanExecute)
+        RegisterCommand = new Command(
+            execute: async () => await RegisterAsync(),
+            canExecute: () => CanRegister());
+    }
 
-        public string Username
+    public string Username
+    {
+        get => _username;
+        set
         {
-            get => _username;
-            set
+            if (_username != value)
             {
-                if (_username != value)
-                {
-                    _username = value;
-                    OnPropertyChanged();
-                    // מעדכן את הכפתור לבדוק האם התנאים להקלקה השתנו
-                    ((Command)RegisterCommand).ChangeCanExecute();
-                }
+                _username = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ValidationMessage));
+                ((Command)RegisterCommand).ChangeCanExecute();
             }
         }
+    }
 
-        public string Email
+    public string Email
+    {
+        get => _email;
+        set
         {
-            get => _email;
-            set
+            if (_email != value)
             {
-                if (_email != value)
-                {
-                    _email = value;
-                    OnPropertyChanged();
-                    ((Command)RegisterCommand).ChangeCanExecute();
-                }
+                _email = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ValidationMessage));
+                ((Command)RegisterCommand).ChangeCanExecute();
             }
         }
+    }
 
-        public string Password
+    public string Password
+    {
+        get => _password;
+        set
         {
-            get => _password;
-            set
+            if (_password != value)
             {
-                if (_password != value)
-                {
-                    _password = value;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(IsPasswordMatch)); // דוגמה להודעה ויזואלית בזמן אמת לחיווי לתלמיד
-                    ((Command)RegisterCommand).ChangeCanExecute();
-                }
+                _password = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsPasswordMatch));
+                OnPropertyChanged(nameof(ValidationMessage));
+                ((Command)RegisterCommand).ChangeCanExecute();
             }
         }
+    }
 
-        public string ConfirmPassword
+    public string ConfirmPassword
+    {
+        get => _confirmPassword;
+        set
         {
-            get => _confirmPassword;
-            set
+            if (_confirmPassword != value)
             {
-                if (_confirmPassword != value)
-                {
-                    _confirmPassword = value;
-                    OnPropertyChanged();
-                    OnPropertyChanged(nameof(IsPasswordMatch));
-                    ((Command)RegisterCommand).ChangeCanExecute();
-                }
+                _confirmPassword = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsPasswordMatch));
+                OnPropertyChanged(nameof(ValidationMessage));
+                ((Command)RegisterCommand).ChangeCanExecute();
             }
         }
+    }
 
-        // Property עזר המשתמש ב-OnPropertyChanged(nameof(...)) בדומה ל-HasStats שלכם
-        public bool IsPasswordMatch => !string.IsNullOrEmpty(Password) && Password == ConfirmPassword;
+    // מאפיין מחושב לחיווי בזמן אמת האם הסיסמאות תואמות
+    public bool IsPasswordMatch => !string.IsNullOrEmpty(Password) && Password == ConfirmPassword;
 
-        public ICommand RegisterCommand { get; }
-
-        public RegisterViewModel(IDatabaseService databaseService)
+    // מאפיין מחושב המנחה את המשתמש בזמן אמת מה חסר כדי להפעיל את הכפתור
+    public string ValidationMessage
+    {
+        get
         {
-            _databaseService = databaseService;
-
-            Title = "הרשמה";
-
-            // שימוש ב-CanExecuteValue כדי לחסום את הלחיצה על הכפתור כל עוד השדות ריקים
-            RegisterCommand = new Command(
-                execute: async () => await RegisterAsync(),
-                canExecute: () => CanRegister());
+            if (string.IsNullOrWhiteSpace(Username) || Username.Trim().Length < 3)
+                return "שם משתמש חייב להכיל לפחות 3 תווים.";
+            if (string.IsNullOrWhiteSpace(Email) || !Email.Contains('@') || !Email.Contains('.'))
+                return "נא להזין כתובת אימייל תקינה.";
+            if (string.IsNullOrWhiteSpace(Password) || Password.Length < 4)
+                return "הסיסמה חייבת להכיל לפחות 4 תווים.";
+            if (Password != ConfirmPassword)
+                return "הסיסמאות אינן תואמות.";
+            return string.Empty; // הכול תקין!
         }
+    }
 
-        private bool CanRegister()
-        {
-            // הכפתור יהיה פעיל (Enabled) רק אם כל השדות מלאים והסיסמאות תואמות
-            return !string.IsNullOrWhiteSpace(Username) &&
-                   !string.IsNullOrWhiteSpace(Email) &&
-                   !string.IsNullOrWhiteSpace(Password) &&
-                   Password == ConfirmPassword;
-        }
-       
-        private async Task RegisterAsync()
-        {
-            if (IsLoading) return;
+    public ICommand RegisterCommand { get; }
 
+    private bool CanRegister()
+    {
+        // הכפתור פעיל רק כשלא מתבצעת טעינה וכל כללי הוולידציה תקינים
+        return !IsLoading && string.IsNullOrEmpty(ValidationMessage);
+    }
+
+    private async Task RegisterAsync()
+    {
+        if (!CanRegister()) return;
+
+        try
+        {
             IsLoading = true;
             ((Command)RegisterCommand).ChangeCanExecute();
 
@@ -110,25 +127,26 @@ namespace ViewModels
             {
                 Username = Username.Trim(),
                 Email = Email.Trim(),
-                Password = Password
+                Password = Password,
+                Role = "User"
             };
 
             bool isSuccess = await _databaseService.RegisterUserAsync(newUser);
 
-            IsLoading = false;
-            ((Command)RegisterCommand).ChangeCanExecute();
-
             if (isSuccess)
             {
                 await ShowAlertAsync("הצלחה", "החשבון נוצר בהצלחה! כעת ניתן להתחבר", "אישור");
-                //  לאחר ההרשמה ניווט ישיר ופשוט למסך הכניסה
-                await Shell.Current.GoToAsync("LoginPage");
+                await Shell.Current.GoToAsync(".."); // חזרה למסך הכניסה
             }
             else
             {
                 await ShowAlertAsync("שגיאה", "שם המשתמש כבר קיים במערכת", "אישור");
             }
         }
-
+        finally
+        {
+            IsLoading = false;
+            ((Command)RegisterCommand).ChangeCanExecute();
+        }
     }
 }
