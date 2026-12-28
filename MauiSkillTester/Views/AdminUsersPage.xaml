@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ViewModels"
+             xmlns:models="clr-namespace:Models"
+             x:Class="Views.AdminUsersPage"
+             x:DataType="vm:AdminUsersViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft">
+
+    <Grid RowDefinitions="Auto, *" Padding="16">
+        <ActivityIndicator IsRunning="{Binding IsLoading}"
+                           IsVisible="{Binding IsLoading}"
+                           Color="{StaticResource Primary}" />
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Users}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label Text="📭 לא נמצאו משתמשים במערכת"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       TextColor="Gray" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:User">
+                    <Border StrokeShape="RoundRectangle 10"
+                            Margin="0,0,0,10"
+                            Padding="14"
+                            BackgroundColor="{AppThemeBinding Light=White, Dark=#2D2D2D}"
+                            StrokeThickness="1"
+                            Stroke="#E0E0E0">
+
+                        <VerticalStackLayout Spacing="8">
+                            <HorizontalStackLayout Spacing="10">
+                                <Label Text="{Binding Username}" FontSize="17" FontAttributes="Bold" />
+                                <Label Text="{Binding RoleDisplay}" FontSize="13" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                                <Label Text="{Binding StatusDisplay}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+
+                            <Label Text="{Binding Email, StringFormat='📧 {0}'}" FontSize="13" TextColor="Gray" />
+
+                            <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignItems="Center" Margin="0,6,0,0">
+                                <!-- כפתור ערוך נשאר פעיל תמיד -->
+                                <Button Text="✏️ ערוך"
+                                    CommandParameter="{Binding ., x:DataType=models:User}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.EditUserCommand, x:DataType=vm:AdminUsersViewModel}"
+                                    FontSize="12" HeightRequest="34" Padding="10,0" Margin="0,0,6,6" />
+
+                                <!-- כפתור חסימה (מנוטרל עבור המשתמש המחובר) -->
+                                <Button Text="🚫 חסום"
+                                    IsEnabled="{Binding IsNotCurrentUser}"
+                                    CommandParameter="{Binding ., x:DataType=models:User}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToggleBlockCommand, x:DataType=vm:AdminUsersViewModel}"
+                                    BackgroundColor="#FFF3E0" TextColor="#E65100"
+                                    FontSize="12" HeightRequest="34" Padding="10,0" Margin="0,0,6,6">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsBlocked}" Value="True">
+                                            <Setter Property="Text" Value="🔓 שחרר חסימה" />
+                                            <Setter Property="BackgroundColor" Value="#E8F5E9" />
+                                            <Setter Property="TextColor" Value="#2E7D32" />
+                                        </DataTrigger>
+                                        <Trigger TargetType="Button" Property="IsEnabled" Value="False">
+                                            <Setter Property="Opacity" Value="0.4" />
+                                        </Trigger>
+                                    </Button.Triggers>
+                                </Button>
+
+                                <!-- כפתור שינוי הרשאת מנהל (מנוטרל עבור המשתמש המחובר) -->
+                                <Button Text="👑 הפוך למנהל"
+                                    IsEnabled="{Binding IsNotCurrentUser}"
+                                    CommandParameter="{Binding ., x:DataType=models:User}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToggleAdminRoleCommand, x:DataType=vm:AdminUsersViewModel}"
+                                    BackgroundColor="#EDE7F6" TextColor="#4527A0"
+                                    FontSize="12" HeightRequest="34" Padding="10,0" Margin="0,0,6,6">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding Role}" Value="Admin">
+                                            <Setter Property="Text" Value="⬇️ הסר ממנהלים" />
+                                            <Setter Property="BackgroundColor" Value="#ECEFF1" />
+                                            <Setter Property="TextColor" Value="#37474F" />
+                                        </DataTrigger>
+                                        <Trigger TargetType="Button" Property="IsEnabled" Value="False">
+                                            <Setter Property="Opacity" Value="0.4" />
+                                        </Trigger>
+                                    </Button.Triggers>
+                                </Button>
+
+                                <!-- כפתור מחיקה (מנוטרל עבור המשתמש המחובר) -->
+                                <Button Text="🗑️ מחק"
+                                    IsEnabled="{Binding IsNotCurrentUser}"
+                                    CommandParameter="{Binding ., x:DataType=models:User}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteUserCommand, x:DataType=vm:AdminUsersViewModel}"
+                                    BackgroundColor="#B00020" TextColor="White"
+                                    FontSize="12" HeightRequest="34" Padding="10,0" Margin="0,0,6,6">
+                                    <Button.Triggers>
+                                        <Trigger TargetType="Button" Property="IsEnabled" Value="False">
+                                            <Setter Property="Opacity" Value="0.4" />
+                                        </Trigger>
+                                    </Button.Triggers>
+                                </Button>
+
+                            </FlexLayout>
+
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

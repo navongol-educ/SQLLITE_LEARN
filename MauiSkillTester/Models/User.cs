@@ -1,38 +1,37 @@
 ﻿using SQLite;
 
-namespace Models
+namespace Models;
+
+[Table("Users")]
+public class User
 {
-    // שלב 1 : יצירת מודל נתונים עבור משתמשים, כולל תכונות בסיסיות כמו שם משתמש, סיסמה, דוא"ל ותפקיד.
+    [PrimaryKey, AutoIncrement]
+    public int Id { get; set; }
 
-    [Table("Users")]
-    public class User
-    {
-        [PrimaryKey, AutoIncrement]
-        public int Id { get; set; }
+    [Unique, NotNull]
+    public string Username { get; set; } = string.Empty;
 
-        [Unique, NotNull]
-        public string Username { get; set; } = string.Empty;
+    [NotNull]
+    public string Password { get; set; } = string.Empty;
 
-        [NotNull]
-        public string Password { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
 
-        [NotNull]
-        public string Email { get; set; } = string.Empty;
+    public string Role { get; set; } = "User"; // "User" או "Admin"
 
-        // הגדרת תפקיד המשתמש: "Admin" או "Customer"
-        [NotNull]
-        public string Role { get; set; } = "Customer";
+    public bool IsBlocked { get; set; } = false; // האם המשתמש חסום מכניסה למערכת
 
-        //[NotNull]
-        //public string FirstName { get; set; } = string.Empty;
+    [Ignore]
+    public string RoleDisplay => Role == "Admin" ? "מנהל מערכת 👑" : "משתמש רשום 👤";
 
-        //[NotNull]
-        //public string LastName { get; set; } = string.Empty;
+    [Ignore]
+    public string StatusDisplay => IsBlocked ? "חסום 🚫" : "פעיל ✅";
 
-        //[Ignore]
-        //public string FullName => $"{FirstName} {LastName}";
+    // מאפיין מחושב (לא נשמר ב-SQLite) שמחזיר true רק עבור משתמשים אחרים
+    [Ignore]
+    public bool IsNotCurrentUser => AppSession.CurrentUser == null || AppSession.CurrentUser.Id != Id;
 
+    // אופציונלי: תגית זיהוי למשתמש המחובר כעת
+    [Ignore]
+    public string CurrentUserBadge => (AppSession.CurrentUser != null && AppSession.CurrentUser.Id == Id) ? "(אתה)" : string.Empty;
 
-
-    }
 }

@@ -1,14 +1,29 @@
-﻿namespace Models
-{
-    // שלב 2 שמירה של פרטי המשתמש המחובר כרגע, כדי לאפשר גישה נוחה למידע זה מכל מקום באפליקציה. 
-    public static class AppSession
-    {
-        // ישמור את פרטי המשתמש המחובר כרגע (או null אם אף אחד לא מחובר)
-        public static User? CurrentUser { get; set; } 
+﻿namespace Models;
 
-        // בדיקה מהירה האם המשתמש הנוכחי הוא מנהל
-        public static bool IsAdmin => CurrentUser != null && CurrentUser.Role == "Admin";
+public static class AppSession
+{
+    public static User? CurrentUser { get; private set; }
+
+    // מאפיין עזר להעברת משתמש לעריכה ע"י מנהל מערכת
+    public static User? SelectedUserForEdit { get; set; }
+
+    public static bool IsLoggedIn => CurrentUser != null;
+    public static bool IsGuest => CurrentUser == null;
+    public static bool IsAdmin => CurrentUser != null && CurrentUser.Role == "Admin";
+
+    public static event Action? SessionChanged;
+
+    public static void Login(User user)
+    {
+        CurrentUser = user;
+        SelectedUserForEdit = null;
+        SessionChanged?.Invoke();
+    }
+
+    public static void Logout()
+    {
+        CurrentUser = null;
+        SelectedUserForEdit = null;
+        SessionChanged?.Invoke();
     }
 }
-
-

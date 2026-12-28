@@ -391,4 +391,46 @@ public class SQLiteDatabaseService : IDatabaseService
     }
 
     #endregion
+
+    // מתודות הגנה ומימוש בתוך Services/SQLiteDatabaseService.cs
+    private void EnsureAdminAccess()
+    {
+        if (!AppSession.IsAdmin)
+            throw new UnauthorizedAccessException("פעולה זו מותרת למנהל מערכת בלבד.");
+    }
+
+    private void EnsureLoggedInAccess()
+    {
+        if (!AppSession.IsLoggedIn)
+            throw new UnauthorizedAccessException("יש להתחבר למערכת כדי לבצע פעולה זו.");
+    }
+
+    public async Task<List<User>> GetAllUsersAsync()
+    {
+        EnsureAdminAccess(); // חסימה ברמת השירות למי שאינו מנהל!
+        await InitializeAsync();
+        return await _connection!.Table<User>().ToListAsync();
+    }
+
+    public async Task<bool> UpdateUserAsync(User user)
+    {
+        EnsureLoggedInAccess();
+        // משתמש רגיל רשאי לעדכן רק את עצמו; מנהל רשאי לעדכן כל משתמש
+        if (!AppSession.IsAdmin && AppSession.CurrentUser!.Id != user.Id)
+            throw new UnauthorizedAccessException("אין הרשאה לעדכן פרטי משתמש אחר.");
+
+        await InitializeAsync();
+        int rows = await _connection!.UpdateAsync(user);
+        return rows > 0;
+    }
+
+    public async Task<bool> DeleteUserAsync(int userId)
+    {
+        EnsureAdminAccess(); // רק מנהל רשאי למחוק משתמשים!
+        await InitializeAsync();
+        int rows = await _connection!.DeleteAsync<User>(userId);
+        return rows > 0;
+    }
+
+
 }

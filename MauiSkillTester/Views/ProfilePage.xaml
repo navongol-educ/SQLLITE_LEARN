@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ViewModels"
+             x:Class="Views.ProfilePage"
+             x:DataType="vm:ProfileViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
+
+            <!-- כותרת ותפקיד -->
+            <Border StrokeShape="RoundRectangle 12"
+                    Padding="16"
+                    BackgroundColor="#F1F5F9"
+                    StrokeThickness="0">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Username, StringFormat='👤 משתמש: {0}'}"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#0F4C81" />
+                    <Label Text="{Binding RoleDisplay, StringFormat='תפקיד במערכת: {0}'}"
+                           FontSize="14"
+                           TextColor="#475569" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- עדכון אימייל -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="כתובת אימייל:" FontSize="14" FontAttributes="Bold" />
+                <Entry Text="{Binding Email}"
+                       Placeholder="הזן כתובת אימייל..."
+                       Keyboard="Email" />
+            </VerticalStackLayout>
+
+            <!-- עדכון סיסמה -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="סיסמה חדשה (אופציונלי):" FontSize="14" FontAttributes="Bold" />
+                <Entry Text="{Binding NewPassword}"
+                       Placeholder="השאר ריק אם אינך רוצה לשנות סיסמה"
+                       IsPassword="True" />
+            </VerticalStackLayout>
+
+            <!-- הודעת ולידציה -->
+            <Label Text="{Binding ValidationMessage}"
+                   TextColor="#B91C1C"
+                   FontSize="13" />
+
+            <!-- מחוון טעינה וכפתור שמירה -->
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}"
+                               Color="{StaticResource Primary}" />
+
+            <Button Text="💾 שמור שינויים"
+                    Command="{Binding SaveProfileCommand}"
+                    HeightRequest="46"
+                    CornerRadius="10"
+                    FontAttributes="Bold" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

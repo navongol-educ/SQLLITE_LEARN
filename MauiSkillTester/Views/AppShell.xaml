@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Views.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:Views"
+    xmlns:vm="clr-namespace:ViewModels"
+    x:DataType="vm:AppShellViewModel"
+    FlowDirection="RightToLeft">
+
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="20,30,20,16"
+                             BackgroundColor="{StaticResource Primary}"
+                             Spacing="6">
+            <Label Text="🎵 אפליקציית הפלייליסט שלי"
+                   TextColor="White"
+                   FontSize="18"
+                   FontAttributes="Bold" />
+
+            <Label Text="{Binding GreetingText}"
+                   TextColor="White"
+                   FontSize="14"
+                   Opacity="0.95" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
+
+    <FlyoutItem Title="🚀 ברוכים הבאים" Route="WelcomePage" IsVisible="{Binding IsGuest}">
+        <ShellContent ContentTemplate="{DataTemplate views:WelcomePage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="🎵 הפלייליסטים שלי" Route="MainPage" IsVisible="{Binding IsLoggedIn}">
+        <ShellContent ContentTemplate="{DataTemplate views:MainPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="👤 הפרופיל שלי" Route="ProfilePage" IsVisible="{Binding IsLoggedIn}">
+        <ShellContent ContentTemplate="{DataTemplate views:ProfilePage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="🛡️ ניהול משתמשים" Route="AdminUsersPage" IsVisible="{Binding IsAdmin}">
+        <ShellContent ContentTemplate="{DataTemplate views:AdminUsersPage}" />
+    </FlyoutItem>
+
+    <!--<MenuItem Text="🚪 התנתקות"
+              Shell.FlyoutItemIsVisible="{Binding IsLoggedIn}"
+              Command="{Binding LogoutCommand}" />-->
+
+    <Shell.FlyoutFooter>
+        <VerticalStackLayout Padding="16,12"
+                         IsVisible="{Binding IsLoggedIn}">
+            <Button Text="🚪 התנתקות"
+                Command="{Binding LogoutCommand}"
+                BackgroundColor="#FEE2E2"
+                TextColor="#B91C1C"
+                FontAttributes="Bold"
+                CornerRadius="8"
+                HeightRequest="42" />
+        </VerticalStackLayout>
+    </Shell.FlyoutFooter>
+
+</Shell>
+

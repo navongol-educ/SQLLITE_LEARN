@@ -52,8 +52,8 @@ namespace ViewModels
             // הגדרת מאפיין הכותרת הקיים ב-BaseViewModel
             Title = "התחברות למערכת";
 
-            LoginCommand = new Command(async () => await OnLoginAsync(), CanLogin);
-            NavigateToRegisterCommand = new Command(async () => await OnNavigateToRegisterAsync());
+            LoginCommand = new Command(async () => await LoginAsync(), CanLogin);
+            NavigateToRegisterCommand = new Command(async () => await NavigateToRegisterAsync());
         }
 
         private bool CanLogin()
@@ -91,7 +91,7 @@ namespace ViewModels
         //}
 
 
-        private async Task OnLoginAsync()
+        private async Task LoginAsync()
         {
             if (IsLoading) return;
 
@@ -103,26 +103,25 @@ namespace ViewModels
 
             IsLoading = false;
             ((Command)LoginCommand).ChangeCanExecute();
-
-            // אם הוחזר משתמש - סימן שהשם והסיסמה נכונים!
             if (user != null)
             {
-                AppSession.CurrentUser = user;
+                // במקום AppSession.CurrentUser = user; (שחסום ב-private set ולא מעדכן את התפריט)
+                AppSession.Login(user);
 
                 await ShowAlertAsync("ברוך הבא", $"שלום {user.Username}!", "אישור");
-                //await Shell.Current.GoToAsync("MainPage");
+
                 // ה- // קריטי כדי להחליף את מצב המסך הראשי ולפתוח את תפריט הצד
                 await Shell.Current.GoToAsync("//MainPage");
             }
             else
             {
-                // אם הוחזר null - או שהשם לא קיים או שהסיסמה שגויה
                 await ShowAlertAsync("שגיאה", "שם משתמש או סיסמה שגויים", "אישור");
             }
+
         }
 
 
-        private async Task OnNavigateToRegisterAsync()
+        private async Task NavigateToRegisterAsync()
         {
             await Shell.Current.GoToAsync("RegisterPage");
         }

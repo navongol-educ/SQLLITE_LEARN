@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ViewModels"
+             x:Class="Views.EditUserPage"
+             x:DataType="vm:EditUserViewModel"
+             Title="{Binding Title}"
+             FlowDirection="RightToLeft">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
+
+            <!-- כרטיסיית זיהוי משתמש -->
+            <Border StrokeShape="RoundRectangle 12"
+                    Padding="16"
+                    BackgroundColor="#F1F5F9"
+                    StrokeThickness="0">
+                <Label Text="{Binding Username, StringFormat='👤 עריכת חשבון: {0}'}"
+                       FontSize="19"
+                       FontAttributes="Bold"
+                       TextColor="#0F4C81" />
+            </Border>
+
+            <!-- כתובת אימייל -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="כתובת אימייל:" FontSize="14" FontAttributes="Bold" />
+                <Entry Text="{Binding Email}"
+                       Placeholder="הזן כתובת אימייל..."
+                       Keyboard="Email" />
+            </VerticalStackLayout>
+
+            <!-- הרשאות וחסימה (מוגן מפני עריכה עצמית, ללא חשיפת סיסמה) -->
+            <Border StrokeShape="RoundRectangle 10"
+                    Padding="14"
+                    Stroke="#E2E8F0"
+                    StrokeThickness="1"
+                    IsEnabled="{Binding CanEditPermissions}">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Text="👑 הרשאת מנהל מערכת" VerticalOptions="Center" FontSize="15" />
+                        <Switch Grid.Column="1" IsToggled="{Binding IsAdminRole}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Text="🚫 חסום גישה למערכת" VerticalOptions="Center" FontSize="15" />
+                        <Switch Grid.Column="1" IsToggled="{Binding IsBlocked}" OnColor="#B91C1C" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- הודעת ולידציה -->
+            <Label Text="{Binding ValidationMessage}"
+                   TextColor="#B91C1C"
+                   FontSize="13" />
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}"
+                               Color="{StaticResource Primary}" />
+
+            <!-- כפתורי פעולה -->
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="12" Margin="0,8,0,0">
+                <Button Text="💾 שמור שינויים"
+                        Command="{Binding SaveCommand}"
+                        HeightRequest="46"
+                        CornerRadius="10"
+                        FontAttributes="Bold" />
+
+                <Button Grid.Column="1"
+                        Text="ביטול"
+                        Command="{Binding CancelCommand}"
+                        BackgroundColor="#E2E8F0"
+                        TextColor="#334155"
+                        HeightRequest="46"
+                        CornerRadius="10" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -46,4 +46,10 @@ public interface IDatabaseService
     // מתודה ייעודית לבדיקה האם שם משתמש כבר תפוס במערכת
     Task<bool> DoesUserExistAsync(string username);
 
+    // הוספה לממשק Services/IDatabaseService.cs
+    Task<List<User>> GetAllUsersAsync();
+    Task<bool> UpdateUserAsync(User user);
+    Task<bool> DeleteUserAsync(int userId);
+
+
 }
